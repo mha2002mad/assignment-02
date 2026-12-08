@@ -1,0 +1,157 @@
+dry runs:
+ansible-playbook site.yml --check
+
+PLAY [playbook] **********************************************************************************************************************************************************************************************************************
+
+TASK [Gathering Facts] ***************************************************************************************************************************************************************************************************************
+[WARNING]: Host 'server1' is using the discovered Python interpreter at '/usr/bin/python3.10', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.21/reference_appendices/interpreter_discovery.html for more information.
+ok: [server1]
+
+TASK [install bunch of packages] *****************************************************************************************************************************************************************************************************
+changed: [server1] => (item=git)
+[ERROR]: Task failed: Module failed: No package matching 'facl' is available
+Origin: /home/mhamad/ansible/implementation/site.yml:13:7
+
+11     # this task will iterate through the packages_to_install variable 
+12     # and install the packages
+13     - name: install bunch of packages
+         ^ column 7
+
+failed: [server1] (item=facl) => {"ansible_loop_var": "item", "changed": false, "item": "facl", "msg": "No package matching 'facl' is available"}
+changed: [server1] => (item=curl)
+
+PLAY RECAP ***************************************************************************************************************************************************************************************************************************
+server1                    : ok=1    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+
+mhamad@DESKTOP-AK3JKAI:~/ansible/implementation$ 
+
+
+
+
+
+
+
+
+
+mhamad@DESKTOP-AK3JKAI:~/ansible/implementation$ ansible-playbook site.yml --check
+
+PLAY [playbook] **********************************************************************************************************************************************************************************************************************
+
+TASK [Gathering Facts] ***************************************************************************************************************************************************************************************************************
+[WARNING]: Host 'server1' is using the discovered Python interpreter at '/usr/bin/python3.10', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.21/reference_appendices/interpreter_discovery.html for more information.
+ok: [server1]
+
+TASK [install bunch of packages] *****************************************************************************************************************************************************************************************************
+changed: [server1] => (item=git)
+ok: [server1] => (item=acl)
+changed: [server1] => (item=curl)
+
+TASK [ensuring the existence of groups beforehand] ***********************************************************************************************************************************************************************************
+changed: [server1] => (item=project_team)
+changed: [server1] => (item=reviewer_group)
+
+TASK [create the users along with their groups] **************************************************************************************************************************************************************************************
+[ERROR]: The `loop` value must resolve to a 'list', not 'dict'.
+Origin: /home/mhamad/ansible/implementation/site.yml:46:13
+
+44         state: present
+45         update_password: on_create
+46       loop: "{{ users_tobe_created }}"
+               ^ column 13
+
+Provide a list of items/templates, or a template resolving to a list.
+
+fatal: [server1]: FAILED! => {"censored": "the output has been hidden due to the fact that 'no_log: true' was specified for this result", "changed": false}
+
+PLAY RECAP ***************************************************************************************************************************************************************************************************************************
+server1                    : ok=3    changed=2    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+
+mhamad@DESKTOP-AK3JKAI:~/ansible/implementation$ 
+
+
+
+
+
+
+
+
+
+mhamad@DESKTOP-AK3JKAI:~/ansible/implementation$ ansible-playbook site.yml
+
+PLAY [playbook] ***************************************************************************************************************************************************************************************************
+
+TASK [Gathering Facts] ********************************************************************************************************************************************************************************************
+[WARNING]: Host 'server1' is using the discovered Python interpreter at '/usr/bin/python3.10', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.21/reference_appendices/interpreter_discovery.html for more information.
+ok: [server1]
+
+TASK [install bunch of packages] **********************************************************************************************************************************************************************************
+changed: [server1] => (item=git)
+ok: [server1] => (item=acl)
+changed: [server1] => (item=curl)
+
+TASK [ensuring the existence of groups beforehand] ****************************************************************************************************************************************************************
+changed: [server1] => (item=project_team)
+changed: [server1] => (item=reviewer_group)
+
+TASK [create the users along with their groups] *******************************************************************************************************************************************************************
+changed: [server1] => (item=(censored due to no_log))
+changed: [server1] => (item=(censored due to no_log))
+changed: [server1] => (item=(censored due to no_log))
+changed: [server1] => (item=(censored due to no_log))
+
+TASK [create project share directory] *****************************************************************************************************************************************************************************
+ok: [server1]
+
+TASK [assigning the permissions to masses of both groups] *********************************************************************************************************************************************************
+changed: [server1] => (item=group:project_team:rwx)
+changed: [server1] => (item=group:reviewer_group:r-x)
+ok: [server1] => (item=other::---)
+
+TASK [assigning the default permissions to masses of both groups] *************************************************************************************************************************************************
+changed: [server1] => (item=group:project_team:rwx)
+changed: [server1] => (item=group:reviewer_group:r-x)
+ok: [server1] => (item=other::---)
+
+PLAY RECAP ********************************************************************************************************************************************************************************************************
+server1                    : ok=7    changed=5    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+mhamad@DESKTOP-AK3JKAI:~/ansible/implementation$ ansible-playbook site.yml
+
+PLAY [playbook] ***************************************************************************************************************************************************************************************************
+
+TASK [Gathering Facts] ********************************************************************************************************************************************************************************************
+[WARNING]: Host 'server1' is using the discovered Python interpreter at '/usr/bin/python3.10', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.21/reference_appendices/interpreter_discovery.html for more information.
+ok: [server1]
+
+TASK [install bunch of packages] **********************************************************************************************************************************************************************************
+ok: [server1] => (item=git)
+ok: [server1] => (item=acl)
+ok: [server1] => (item=curl)
+
+TASK [ensuring the existence of groups beforehand] ****************************************************************************************************************************************************************
+ok: [server1] => (item=project_team)
+ok: [server1] => (item=reviewer_group)
+
+TASK [create the users along with their groups] *******************************************************************************************************************************************************************
+ok: [server1] => (item=(censored due to no_log))
+ok: [server1] => (item=(censored due to no_log))
+ok: [server1] => (item=(censored due to no_log))
+ok: [server1] => (item=(censored due to no_log))
+
+TASK [create project share directory] *****************************************************************************************************************************************************************************
+ok: [server1]
+
+TASK [assigning the permissions to masses of both groups] *********************************************************************************************************************************************************
+ok: [server1] => (item=group:project_team:rwx)
+ok: [server1] => (item=group:reviewer_group:r-x)
+ok: [server1] => (item=other::---)
+
+TASK [assigning the default permissions to masses of both groups] *************************************************************************************************************************************************
+ok: [server1] => (item=group:project_team:rwx)
+ok: [server1] => (item=group:reviewer_group:r-x)
+ok: [server1] => (item=other::---)
+
+PLAY RECAP ********************************************************************************************************************************************************************************************************
+server1                    : ok=7    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+mhamad@DESKTOP-AK3JKAI:~/ansible/implementation$ 

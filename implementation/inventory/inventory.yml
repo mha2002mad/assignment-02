@@ -1,0 +1,6 @@
+all:
+  children:
+    category_1:
+      hosts:
+        server1:
+          ansible_host: 192.168.175.128

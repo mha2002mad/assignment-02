@@ -1,0 +1,89 @@
+# this playbook is targeting all instances of category_1
+# and will install a bunch of packages and create users 
+# along with their groups.
+
+# in all instances of category_1, a single user will exist in all of them with the
+# same credentials
+- name: playbook
+  hosts: category_1
+
+  tasks:
+    # this task will iterate through the packages_to_install variable 
+    # and install the packages
+    - name: install bunch of packages
+      become: true
+      vars:
+        packages_to_install:
+          - git
+          - acl
+          - curl
+      ansible.builtin.package:
+        name: "{{ item }}"
+        state: present
+      loop: "{{ packages_to_install }}"
+
+    - name: ensuring the existence of groups beforehand
+      become: true
+      ansible.builtin.group:
+        name: "{{ item }}"
+        state: present
+      loop:
+        - project_team
+        - reviewer_group
+    
+    # this ansible task will iterate through the users_tobe_created variable
+    # in the vault and create the users along with their groups
+    # please refer to the vault.yml file for the users_tobe_created variable
+    # to see the manifest structure.
+    - name: create the users along with their groups
+      become: true
+      ansible.builtin.user:
+        name: "{{ item.username }}"
+        append: yes
+        groups:
+          - "{{ item.group }}"
+        password: "{{ item.password | password_hash('sha512') }}"
+        state: present
+        update_password: on_create
+      loop: "{{ users_tobe_created }}"
+      no_log: true
+    
+    # creating the files and folders, /srv/project-share
+    # chose to set ansible:ansible as owner:group because i wanted to keep the stages
+    # of each task separate and not to mix the user creation with the file/folder creation
+    # also wether we assign the ownership to the users created in the previous task or not,
+    # we don't have any metrics or factors to decide which user and group to assign - 
+    # owner:group: to the folder, so we will just assign it to as a placeholder.
+    - name: create project share directory
+      become: true
+      ansible.builtin.file:
+        path: /srv/project-share
+        state: directory
+        owner: ansible
+        group: ansible
+
+
+    - name: assigning the permissions en mass to both groups
+      become: true
+      ansible.posix.acl:
+        path: /srv/project-share
+        entry: "{{ item }}"
+        state: present
+      check_mode: false
+      loop:
+        - "group:project_team:rwx"
+        - "group:reviewer_group:r-x"
+        - "other::---"
+
+    
+    - name: assigning the default permissions to masses of both groups
+      become: true
+      ansible.posix.acl:
+        path: /srv/project-share
+        default: true
+        entry: "{{ item }}"
+        state: present
+      loop:
+        - "group:project_team:rwx"
+        - "group:reviewer_group:r-x"
+        - "other::---"

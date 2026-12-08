@@ -1,0 +1,73 @@
+this one checks basic connectivity between ssh-server and this ansible setup,
+apparatly ansible has some built-in modules that you can call via ansible -m(short for module)
+and execute a function.  
+
+mhamad@DESKTOP-AK3JKAI:~/ansible/implementation/inventory$ ansible server1 -m ping
+[WARNING]: Host 'server1' is using the discovered Python interpreter at '/usr/bin/python3.10', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.21/reference_appendices/interpreter_discovery.html for more information.
+server1 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.10"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+
+
+
+
+
+
+
+
+
+here i think we're passing a native shell command, which is "uptime".
+
+mhamad@DESKTOP-AK3JKAI:~/ansible/implementation/inventory$ ansible server1 -m command -a "uptime"
+[WARNING]: Host 'server1' is using the discovered Python interpreter at '/usr/bin/python3.10', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.21/reference_appendices/interpreter_discovery.html for more information.
+server1 | CHANGED | rc=0 >>
+ 00:06:11 up  5:54,  2 users,  load average: 0.00, 0.02, 0.00
+
+
+
+
+here we used setup module with an argument of filtering with the regex that gives only names that start with ansible_distribution
+
+mhamad@DESKTOP-AK3JKAI:~/ansible/implementation/inventory$ ansible server1 -m setup -a "filter=ansible_distribution*"
+[WARNING]: Host 'server1' is using the discovered Python interpreter at '/usr/bin/python3.10', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.21/reference_appendices/interpreter_discovery.html for more information.
+server1 | SUCCESS => {
+    "ansible_facts": {
+        "ansible_distribution": "Ubuntu",
+        "ansible_distribution_file_parsed": true,
+        "ansible_distribution_file_path": "/etc/os-release",
+        "ansible_distribution_file_variety": "Debian",
+        "ansible_distribution_major_version": "22",
+        "ansible_distribution_release": "jammy",
+        "ansible_distribution_version": "22.04",
+        "discovered_interpreter_python": "/usr/bin/python3.10"
+    },
+    "changed": false
+}
+
+
+
+
+
+
+a custom command given, whoami, gives root because it turned -b(short for become) on, that allows it to excercise the root previledges
+
+mhamad@DESKTOP-AK3JKAI:~/ansible/implementation/inventory$ ansible server1 -b -m command -a "whoami"
+[WARNING]: Host 'server1' is using the discovered Python interpreter at '/usr/bin/python3.10', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.21/reference_appendices/interpreter_discovery.html for more information.
+server1 | CHANGED | rc=0 >>
+root
+
+
+
+
+
+
+here -b is not given!, that's why whomai gives the actual user ansible used to log in.
+
+mhamad@DESKTOP-AK3JKAI:~/ansible/implementation/inventory$ ansible server1 -m command -a "whoami"
+[WARNING]: Host 'server1' is using the discovered Python interpreter at '/usr/bin/python3.10', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.21/reference_appendices/interpreter_discovery.html for more information.
+server1 | CHANGED | rc=0 >>
+ansible

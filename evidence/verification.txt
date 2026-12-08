@@ -1,0 +1,49 @@
+mhamad@ubuntu:~$ cd /srv/
+mhamad@ubuntu:/srv$ ls
+project-share
+mhamad@ubuntu:/srv$ sudo getfacl -R project-share/
+# file: project-share/
+# owner: ansible
+# group: ansible
+user::rwx
+group::r-x
+group:project_team:rwx
+group:reviewer_group:r-x
+mask::rwx
+other::---
+default:user::rwx
+default:group::r-x
+default:group:project_team:rwx
+default:group:reviewer_group:r-x
+default:mask::rwx
+default:other::---
+
+mhamad@ubuntu:/srv$ sudo getent passwd
+...
+ansible:x:1003:1004::/home/ansible:/bin/sh
+user1:x:1004:1007::/home/user1:/bin/sh
+user2:x:1005:1008::/home/user2:/bin/sh
+rev1:x:1006:1009::/home/rev1:/bin/sh
+rev2:x:1007:1010::/home/rev2:/bin/sh
+
+mhamad@ubuntu:/srv$ sudo getent groups
+Unknown database: groups
+Try `getent --help' or `getent --usage' for more information.
+
+mhamad@ubuntu:/srv$ sudo getent group
+ansibleuser:x:1003:
+ansible:x:1004:
+project_team:x:1005:user1,user2
+reviewer_group:x:1006:rev1,rev2
+user1:x:1007:
+user2:x:1008:
+rev1:x:1009:
+rev2:x:1010:
+
+mhamad@ubuntu:/srv$ sudo getent group project_team 
+project_team:x:1005:user1,user2
+
+mhamad@ubuntu:/srv$ sudo getent group reviewer_group 
+reviewer_group:x:1006:rev1,rev2
+mhamad@ubuntu:/srv$ 
+
